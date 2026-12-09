@@ -1,0 +1,24 @@
+name: test
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ros2_ws/src/diff_drive_kinematics
+      - name: build and test
+        shell: bash
+        run: |
+          cd ros2_ws
+          source /opt/ros/jazzy/setup.bash
+          apt-get update
+          rosdep update
+          rosdep install -i --from-paths src -y
+          colcon build
+          colcon test --event-handlers console_direct+
+          colcon test-result --verbose
+          source install/setup.bash
+          bash src/diff_drive_kinematics/test/test.bash
