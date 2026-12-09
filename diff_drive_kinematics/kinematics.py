@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 あなたの名前
+# SPDX-FileCopyrightText: 2026 Kaifuchi Mao
 # SPDX-License-Identifier: BSD-3-Clause
 """Kinematics of a differential drive robot (ROS independent)."""
 
