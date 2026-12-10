@@ -8,12 +8,42 @@ from diff_drive_kinematics.kinematics import (integrate_pose, scale_to_limit,
                                               twist_to_wheels, wheels_to_motion)
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
-from rcl_interfaces.msg import ParameterDescriptor
+from rcl_interfaces.msg import ParameterDescriptor, SetParametersResult
 import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import JointState
 from std_msgs.msg import Float64MultiArray
 from std_srvs.srv import Trigger
+
+# parameter name -> attribute name
+NUMBER_PARAMS = {'wheel_radius': 'radius', 'wheel_separation': 'separation',
+                 'max_wheel_speed': 'max_speed', 'publish_rate': 'rate'}
+STRING_PARAMS = {'left_joint': 'left_joint', 'right_joint': 'right_joint',
+                 'frame_id': 'frame_id', 'child_frame_id': 'child_frame_id'}
+ATTRS = {**NUMBER_PARAMS, **STRING_PARAMS}
+POSITIVE_PARAMS = ('wheel_radius', 'wheel_separation', 'publish_rate')
+DEFAULTS = {'wheel_radius': 0.05, 'wheel_separation': 0.3,
+            'max_wheel_speed': 0.0, 'publish_rate': 20.0,
+            'left_joint': 'left_wheel_joint', 'right_joint': 'right_wheel_joint',
+            'frame_id': 'odom', 'child_frame_id': 'base_link'}
+
+
+def check_param(name, value):
+    """Validate a parameter value and return (converted value, error message)."""
+    if name in NUMBER_PARAMS:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return None, f'{name} must be a number'
+        value = float(value)
+        if not math.isfinite(value):
+            return None, f'{name} must be finite'
+        if name in POSITIVE_PARAMS and value <= 0.0:
+            return None, f'{name} must be positive'
+        return value, ''
+    if name in STRING_PARAMS:
+        if not isinstance(value, str) or value == '':
+            return None, f'{name} must be a non-empty string'
+        return value, ''
+    return value, ''
 
 
 class DiffDriveKinematics(Node):
@@ -21,20 +51,12 @@ class DiffDriveKinematics(Node):
 
     def __init__(self):
         super().__init__('diff_drive_kinematics')
-        self.radius = self.float_param('wheel_radius', 0.05)
-        self.separation = self.float_param('wheel_separation', 0.3)
-        self.max_speed = self.float_param('max_wheel_speed', 0.0)
-        rate = self.float_param('publish_rate', 20.0)
-        self.left_joint = self.declare_parameter('left_joint', 'left_wheel_joint').value
-        self.right_joint = self.declare_parameter('right_joint', 'right_wheel_joint').value
-        self.frame_id = self.declare_parameter('frame_id', 'odom').value
-        self.child_frame_id = self.declare_parameter('child_frame_id', 'base_link').value
-
-        for name, value in (('wheel_radius', self.radius),
-                            ('wheel_separation', self.separation),
-                            ('publish_rate', rate)):
-            if not (math.isfinite(value) and value > 0.0):
-                raise ValueError(f'{name} must be a positive number: {value}')
+        for name, default in DEFAULTS.items():
+            desc = ParameterDescriptor(dynamic_typing=name in NUMBER_PARAMS)
+            value, error = check_param(name, self.declare_parameter(name, default, desc).value)
+            if error:
+                raise ValueError(error)
+            setattr(self, ATTRS[name], value)
 
         self.x = self.y = self.theta = 0.0
         self.v = self.w = 0.0
@@ -45,12 +67,30 @@ class DiffDriveKinematics(Node):
         self.create_subscription(Twist, 'cmd_vel', self.on_cmd_vel, 10)
         self.create_subscription(JointState, 'joint_states', self.on_joint_states, 10)
         self.create_service(Trigger, 'reset_odom', self.on_reset)
-        self.create_timer(1.0 / rate, self.publish_odom)
+        self.timer = self.create_timer(1.0 / self.rate, self.publish_odom)
+        self.add_on_set_parameters_callback(self.on_set_parameters)
 
-    def float_param(self, name, default):
-        """Declare a parameter that accepts both int and float."""
-        desc = ParameterDescriptor(dynamic_typing=True)
-        return float(self.declare_parameter(name, default, desc).value)
+    def on_set_parameters(self, params):
+        """Validate and apply parameters changed at runtime."""
+        values = {}
+        for p in params:
+            value, error = check_param(p.name, p.value)
+            if error:
+                return SetParametersResult(successful=False, reason=error)
+            values[p.name] = value
+
+        for name, value in values.items():
+            if name not in ATTRS:
+                continue
+            setattr(self, ATTRS[name], value)
+            self.get_logger().info(f'{name} = {value}')
+            if name == 'publish_rate':
+                self.timer.cancel()
+                self.destroy_timer(self.timer)
+                self.timer = self.create_timer(1.0 / value, self.publish_odom)
+            if name in ('left_joint', 'right_joint'):
+                self.prev = None  # take a new reference angle
+        return SetParametersResult(successful=True)
 
     def on_cmd_vel(self, msg):
         """Publish wheel angular velocities [left, right] in rad/s."""
