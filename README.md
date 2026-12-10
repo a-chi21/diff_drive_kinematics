@@ -82,13 +82,13 @@ $ ros2 run diff_drive_kinematics diff_drive_kinematics --ros-args -p wheel_radiu
 
 ### 速度指令を車輪の角速度に変換する
 
-別の端末で、並進 0.2 m/s, 回転 1.0 rad/s の指令を送ります。
+別のターミナルで、並進 0.2 m/s, 回転 1.0 rad/s の指令を送ります。
 
 ```
 $ ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.2}, angular: {z: 1.0}}"
 ```
 
-さらに別の端末で `wheel_cmd` を表示します。
+さらに別のターミナルで `wheel_cmd` を表示します。
 
 ```
 $ ros2 topic echo /wheel_cmd std_msgs/msg/Float64MultiArray
