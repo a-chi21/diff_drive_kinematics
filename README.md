@@ -34,6 +34,8 @@
 | 名前 | 型 | 内容 |
 |---|---|---|
 | `reset_odom` | `std_srvs/srv/Trigger` | 位置と姿勢を原点に戻します。 |
+<img src="docs/diff_drive.svg" width="600" alt="差動二輪ロボットの模式図">
+
 
 #### パラメータ
 
@@ -148,4 +150,5 @@ GitHub Actions の `ros:jazzy` コンテナでテストしています。
 
 - このソフトウェアパッケージは、3条項 BSD ライセンスの下、再頒布および使用が許可されます。
 - `test/test_copyright.py`, `test/test_flake8.py`, `test/test_pep257.py` は `ros2 pkg create` で生成されたファイルで、Open Source Robotics Foundation, Inc. の著作物です（Apache License 2.0）。
+- `docs/diff_drive.svg` は Google Gemini で作成した図を Kaifuchi Mao が修正したものです。
 - © 2026 Kaifuchi Mao

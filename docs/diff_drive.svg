@@ -1,0 +1,78 @@
+<!-- SPDX-FileCopyrightText: 2026 Kaifuchi Mao -->
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <marker id="arrow-black-end" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#000000" />
+    </marker>
+    <marker id="arrow-black-start" viewBox="0 0 10 10" refX="1.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 9 1.5 L 1 5 L 9 8.5 z" fill="#000000" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#1f6feb" />
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: sans-serif; fill: #000000; }
+    .title { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .label { font-size: 14px; }
+    .label-italic { font-size: 15px; font-style: italic; }
+    .label-blue { font-size: 16px; font-style: italic; font-weight: bold; fill: #1f6feb; }
+    .label-code { font-size: 13px; font-family: monospace, sans-serif; }
+  </style>
+
+  <rect width="800" height="450" fill="#ffffff" />
+  <line x1="510" y1="30" x2="510" y2="420" stroke="#e0e0e0" stroke-width="1" />
+
+  <!-- Top view -->
+  <g id="top-view">
+    <text x="255" y="34" class="title">Top View</text>
+
+    <rect x="180" y="135" width="150" height="200" rx="14" ry="14" fill="#ffffff" stroke="#000000" stroke-width="2" />
+    <path d="M 225 145 L 285 145" stroke="#000000" stroke-width="2" stroke-linecap="round" />
+
+    <rect x="150" y="190" width="26" height="90" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="2" />
+    <text x="140" y="239" class="label" text-anchor="end">left wheel</text>
+    <rect x="334" y="190" width="26" height="90" rx="4" ry="4" fill="#ffffff" stroke="#000000" stroke-width="2" />
+    <text x="370" y="239" class="label" text-anchor="start">right wheel</text>
+
+    <line x1="163" y1="235" x2="347" y2="235" stroke="#000000" stroke-width="1" stroke-dasharray="4,3" />
+    <circle cx="163" cy="235" r="2.5" fill="#000000" />
+    <circle cx="347" cy="235" r="2.5" fill="#000000" />
+
+    <!-- d -->
+    <line x1="163" y1="235" x2="163" y2="375" stroke="#000000" stroke-width="1" stroke-dasharray="3,3" />
+    <line x1="347" y1="235" x2="347" y2="375" stroke="#000000" stroke-width="1" stroke-dasharray="3,3" />
+    <line x1="166" y1="365" x2="344" y2="365" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow-black-start)" marker-end="url(#arrow-black-end)" />
+    <text x="255" y="385" class="label-italic" text-anchor="middle">d</text>
+
+    <!-- v: from the front of the body, so it does not overlap the x axis -->
+    <line x1="255" y1="128" x2="255" y2="68" stroke="#1f6feb" stroke-width="2.5" marker-end="url(#arrow-blue)" />
+    <text x="266" y="86" class="label-blue">v</text>
+
+    <!-- omega: radius 60, counterclockwise, outside the x axis -->
+    <path d="M 304.1 200.6 A 60 60 0 0 0 205.9 200.6" fill="none" stroke="#1f6feb" stroke-width="2.5" marker-end="url(#arrow-blue)" />
+    <text x="196" y="186" class="label-blue" text-anchor="end">ω</text>
+
+    <!-- frame at base_link -->
+    <line x1="255" y1="235" x2="255" y2="190" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-black-end)" />
+    <text x="263" y="200" class="label-italic">x</text>
+    <line x1="255" y1="235" x2="210" y2="235" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-black-end)" />
+    <text x="212" y="227" class="label-italic" text-anchor="middle">y</text>
+
+    <circle cx="255" cy="235" r="4.5" fill="#000000" />
+    <text x="255" y="256" class="label-code" text-anchor="middle">base_link</text>
+  </g>
+
+  <!-- Wheel side view -->
+  <g id="side-view">
+    <text x="655" y="34" class="title">Wheel Side View</text>
+    <line x1="555" y1="325" x2="755" y2="325" stroke="#000000" stroke-width="1.5" />
+    <circle cx="655" cy="245" r="80" fill="#ffffff" stroke="#000000" stroke-width="2" />
+    <circle cx="655" cy="245" r="14" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
+    <circle cx="655" cy="245" r="3.5" fill="#000000" />
+    <line x1="655" y1="245" x2="716.3" y2="193.6" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-black-end)" />
+    <text x="680" y="212" class="label-italic">r</text>
+  </g>
+</svg>
