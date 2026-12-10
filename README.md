@@ -34,10 +34,10 @@
 | 名前 | 型 | 内容 |
 |---|---|---|
 | `reset_odom` | `std_srvs/srv/Trigger` | 位置と姿勢を原点に戻します。 |
-<img src="docs/diff_drive.svg" width="600" alt="差動二輪ロボットの模式図">
-
 
 #### パラメータ
+
+<img src="docs/diff_drive.svg" width="600" alt="差動二輪ロボットの模式図">
 
 | 名前 | 既定値 | 内容 |
 |---|---|---|
@@ -63,7 +63,6 @@ Set parameter successful
 $ ros2 param set /diff_drive_kinematics wheel_radius -1.0
 Setting parameter failed: wheel_radius must be positive
 ```
-
 
 #### 動作の補足
 
@@ -118,9 +117,10 @@ data:
 
 ### 車輪の回転角からオドメトリを計算する
 
-両輪の回転角を 0 rad から 10 rad に変えて送ります。
+位置を原点に戻してから、両輪の回転角を 0 rad から 10 rad に変えて送ります。
 
 ```
+$ ros2 service call /reset_odom std_srvs/srv/Trigger
 $ ros2 topic pub -t 3 /joint_states sensor_msgs/msg/JointState "{name: [left_wheel_joint, right_wheel_joint], position: [0.0, 0.0]}"
 $ ros2 topic pub -t 3 /joint_states sensor_msgs/msg/JointState "{name: [left_wheel_joint, right_wheel_joint], position: [10.0, 10.0]}"
 $ ros2 topic echo --once /odom nav_msgs/msg/Odometry --field pose.pose.position.x
@@ -129,12 +129,6 @@ $ ros2 topic echo --once /odom nav_msgs/msg/Odometry --field pose.pose.position.
 ```
 
 半径 0.1 m の車輪が両方とも 10 rad 回ったので、ロボットは 1.0 m 前進したことになります。
-
-位置を原点に戻すには、次のようにします。
-
-```
-$ ros2 service call /reset_odom std_srvs/srv/Trigger
-```
 
 ### 実機で使う場合
 
@@ -150,7 +144,7 @@ $ colcon test-result --verbose
 $ bash src/diff_drive_kinematics/test/test.bash
 ```
 
-`test/test_kinematics.py` で計算部分の単体テストを、`test/test.bash` でノードを起動してトピックとサービスの動作を確認します。
+`test/test_kinematics.py` で計算部分を、`test/test_param_check.py` でパラメータの検証を単体テストし、`test/test.bash` でノードを起動してトピック・サービスの動作と実行中のパラメータ変更を確認します。
 
 ## 動作環境
 
