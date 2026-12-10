@@ -50,7 +50,20 @@
 | `child_frame_id` | `base_link` | `odom` の `child_frame_id` |
 | `publish_rate` | `20.0` | `odom` の出力周期 [Hz]（正の値） |
 
-パラメータは起動時に読み込みます。`wheel_radius`, `wheel_separation`, `publish_rate` に 0 以下の値を与えると、エラーを表示して終了します。
+パラメータは起動時に指定できるほか、実行中に `ros2 param set` で変更できます。
+`wheel_radius`, `wheel_separation`, `publish_rate` に 0 以下の値、数値のパラメータに文字列や NaN を与えた場合は変更を拒否し、前の値のまま動作します。
+起動時に不正な値を与えた場合は、エラーを表示して終了します。
+`left_joint`, `right_joint` を変更すると、次に受け取った `joint_states` を回転角の基準として取り直します。
+
+#### 実行中に車輪の半径を調整する例
+
+```
+$ ros2 param set /diff_drive_kinematics wheel_radius 0.2
+Set parameter successful
+$ ros2 param set /diff_drive_kinematics wheel_radius -1.0
+Setting parameter failed: wheel_radius must be positive
+```
+
 
 #### 動作の補足
 
