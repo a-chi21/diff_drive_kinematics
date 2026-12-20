@@ -6,6 +6,9 @@
 速度指令（`cmd_vel`）を左右の車輪の角速度に変換し、車輪の回転角からロボットの位置と姿勢（オドメトリ）を計算します。
 モータドライバやマイコンとの間に入れることで、車輪半径やトレッド幅をパラメータで変えるだけで、さまざまな差動二輪ロボットに使えます。
 
+![キーボード操作で RViz 上のロボットを動かすデモ](docs/demo.gif)
+
+
 ## ノード
 
 ### diff_drive_kinematics
@@ -218,6 +221,7 @@ GitHub Actions の `ros:jazzy` コンテナでテストしています。
 
 ## ライセンス
 
+- `docs/demo.gif` と `rviz/sim.rviz` は Kaifuchi Mao が作成したものです。
 - このソフトウェアパッケージは、3条項 BSD ライセンスの下、再頒布および使用が許可されます。
 - `test/test_copyright.py`, `test/test_flake8.py`, `test/test_pep257.py` は `ros2 pkg create` で生成されたファイルで、Open Source Robotics Foundation, Inc. の著作物です（Apache License 2.0）。
 - `docs/diff_drive.svg` は Google Gemini で作成した図を Kaifuchi Mao が修正したものです。

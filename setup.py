@@ -1,6 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Kaifuchi Mao
 # SPDX-License-Identifier: BSD-3-Clause
+from glob import glob
+import os
+
 from setuptools import find_packages, setup
+
 
 package_name = 'diff_drive_kinematics'
 
@@ -12,6 +16,8 @@ setup(
         ('share/ament_index/resource_index/packages',
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
+        (os.path.join('share', package_name, 'launch'), glob('launch/*.launch.py')),
+        (os.path.join('share', package_name, 'rviz'), glob('rviz/*.rviz')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -28,7 +34,6 @@ setup(
         'console_scripts': [
             'diff_drive_kinematics = diff_drive_kinematics.diff_drive_node:main',
             'wheel_sim = diff_drive_kinematics.wheel_sim:main',
-
         ],
     },
 )
