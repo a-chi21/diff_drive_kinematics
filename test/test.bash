@@ -112,5 +112,26 @@ kill -0 $NODE_PID 2> /dev/null || ng "$LINENO" "node died on invalid input"
 
 kill $NODE_PID 2> /dev/null
 pkill -f "lib/diff_drive_kinematics/diff_drive_kinematics"
+sleep 1
+
+# 11. closed loop with wheel_sim: 0.2 m/s for about 2 s -> moves forward along x
+ros2 run diff_drive_kinematics diff_drive_kinematics --ros-args \
+    -p wheel_radius:=0.1 -p wheel_separation:=0.4 &
+ros2 run diff_drive_kinematics wheel_sim &
+sleep 5
+timeout 3 ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist \
+    "{linear: {x: 0.2}}" > /dev/null
+sleep 1
+x=$(odom pose.pose.position.x)
+y=$(odom pose.pose.position.y)
+v=$(odom twist.twist.linear.x)
+echo "closed loop x: $x, y: $y, v: $v"
+near "$x" 0.35 0.3 || ng "$LINENO" "x with wheel_sim=$x"
+near "$y" 0.0 || ng "$LINENO" "y with wheel_sim=$y"
+near "$v" 0.0 || ng "$LINENO" "wheel_sim did not stop: v=$v"
+
+pkill -f "lib/diff_drive_kinematics/diff_drive_kinematics"
+pkill -f "lib/diff_drive_kinematics/wheel_sim"
+
 [ "$res" = 0 ] && echo "OK"
 exit $res

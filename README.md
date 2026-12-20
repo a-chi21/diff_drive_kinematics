@@ -74,6 +74,23 @@ Setting parameter failed: wheel_radius must be positive
 - `joint_states` が 0.5 秒届かないと、`odom` の速度を 0 にします。位置はそのまま保持します。
 - TF は配信しません。`odom` の共分散は 0 のままです。
 
+### wheel_sim
+
+実機がなくても動作を確認できるようにするための、疑似的な車輪のノードです。
+`wheel_cmd` の角速度を時間で積分して回転角を求め、`joint_states` に 50 Hz で出力します。
+`wheel_cmd` が 0.5 秒届かないと車輪を止めます。
+
+| 種類 | 名前 | 型 |
+|---|---|---|
+| サブスクライブ | `wheel_cmd` | `std_msgs/msg/Float64MultiArray` |
+| パブリッシュ | `joint_states` | `sensor_msgs/msg/JointState` |
+
+| パラメータ | 既定値 | 内容 |
+|---|---|---|
+| `left_joint` | `left_wheel_joint` | 左車輪のジョイント名 |
+| `right_joint` | `right_wheel_joint` | 右車輪のジョイント名 |
+
+
 ## インストール
 
 ```
@@ -132,6 +149,27 @@ $ ros2 topic echo --once /odom nav_msgs/msg/Odometry --field pose.pose.position.
 ```
 
 半径 0.1 m の車輪が両方とも 10 rad 回ったので、ロボットは 1.0 m 前進したことになります。
+
+### 疑似車輪と組み合わせて動かす
+
+`wheel_sim` を一緒に起動すると、`cmd_vel` を送るだけでオドメトリが変化します。
+
+```
+$ ros2 run diff_drive_kinematics diff_drive_kinematics --ros-args -p wheel_radius:=0.1 -p wheel_separation:=0.4 &
+$ ros2 run diff_drive_kinematics wheel_sim
+```
+
+別のターミナルで前進の指令を送り、さらに別のターミナルで位置を表示します。
+
+```
+$ ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.2}}"
+```
+
+```
+$ ros2 topic echo /odom nav_msgs/msg/Odometry --field pose.pose.position.x
+```
+
+`x` が 1 秒に約 0.2 m ずつ増えていきます。
 
 ### 実機で使う場合
 

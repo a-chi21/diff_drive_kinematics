@@ -27,6 +27,8 @@ setup(
     entry_points={
         'console_scripts': [
             'diff_drive_kinematics = diff_drive_kinematics.diff_drive_node:main',
+            'wheel_sim = diff_drive_kinematics.wheel_sim:main',
+
         ],
     },
 )
