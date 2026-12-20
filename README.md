@@ -31,6 +31,7 @@
 |---|---|---|
 | `wheel_cmd` | `std_msgs/msg/Float64MultiArray` | `[左, 右]` の車輪の角速度 [rad/s]。`cmd_vel` を受け取るたびに出力します。 |
 | `odom` | `nav_msgs/msg/Odometry` | 位置・姿勢と速度。`publish_rate` [Hz] の周期で出力します。 |
+| `tf` | `tf2_msgs/msg/TFMessage` | `publish_tf` が `true` のとき、`frame_id` → `child_frame_id` の座標変換を出力します。 |
 
 #### サービス
 
@@ -52,6 +53,7 @@
 | `frame_id` | `odom` | `odom` の `header.frame_id` |
 | `child_frame_id` | `base_link` | `odom` の `child_frame_id` |
 | `publish_rate` | `20.0` | `odom` の出力周期 [Hz]（正の値） |
+| `publish_tf` | `false` | `true` にすると、`frame_id` → `child_frame_id` の TF を `odom` と同じ周期で配信します。 |
 
 パラメータは起動時に指定できるほか、実行中に `ros2 param set` で変更できます。
 `wheel_radius`, `wheel_separation`, `publish_rate` に 0 以下の値、数値のパラメータに文字列や NaN を与えた場合は変更を拒否し、前の値のまま動作します。
@@ -75,7 +77,8 @@ Setting parameter failed: wheel_radius must be positive
 - NaN や inf を含むメッセージは無視します。
 - `left_joint`, `right_joint` を含まない `joint_states` は無視します。
 - `joint_states` が 0.5 秒届かないと、`odom` の速度を 0 にします。位置はそのまま保持します。
-- TF は配信しません。`odom` の共分散は 0 のままです。
+- TF は `publish_tf` が `true` のときだけ配信します。`odom` の共分散は 0 のままです。
+
 
 ### wheel_sim
 
@@ -109,11 +112,43 @@ $ source install/setup.bash
 
 ## 使い方
 
-車輪の半径 0.1 m, 車輪の間隔 0.4 m のロボットとして起動します。
+### デモ：キーボードで動かして RViz で見る
+
+実機がなくても、launch ファイル 1 つで `diff_drive_kinematics`、`wheel_sim`（疑似車輪）、RViz を起動できます。
+
+必要なパッケージ（ROS 2 の Desktop 版をインストールしていれば、rviz2 はすでに入っています）:
 
 ```
-$ ros2 run diff_drive_kinematics diff_drive_kinematics --ros-args -p wheel_radius:=0.1 -p wheel_separation:=0.4
+$ sudo apt install ros-jazzy-rviz2 ros-jazzy-teleop-twist-keyboard
 ```
+
+```
+$ ros2 launch diff_drive_kinematics sim.launch.py rviz:=true
+```
+
+別のターミナルでキーボード操作のノードを起動し、`i`（前進）や `j`、`l`（旋回）を押し続けると、RViz 上の `base_link` が動きます。
+
+
+新しいターミナルでは、先に `source /opt/ros/jazzy/setup.bash` と `source ~/ros2_ws/install/setup.bash` を実行してください。
+
+```
+$ ros2 run teleop_twist_keyboard teleop_twist_keyboard
+```
+
+キーを離すと 0.5 秒後に止まります。`rviz:=true` を付けなければ、RViz は起動せず 2 つのノードだけが起動します。
+
+```mermaid
+graph LR
+  T[teleop_twist_keyboard] -- cmd_vel --> K[diff_drive_kinematics]
+  K -- wheel_cmd --> W[wheel_sim]
+  W -- joint_states --> K
+  K -- odom / tf --> R[RViz]
+```
+
+### ノード単体で使う
+
+車輪の半径 0.1 m, 車輪の間隔 0.4 m のロボットとして起動します。
+
 
 ### 速度指令を車輪の角速度に変換する
 
@@ -215,14 +250,17 @@ GitHub Actions の `ros:jazzy` コンテナでテストしています。
 
 - Gitコマンド,ROS2のコマンド,エラー対処方法の学習・相談
 - READMEの構成と文章表現の添削
-- 実行コマンドとtest.bashのコード骨格の相談・デバッグ
+- test.bash のテスト項目の追加（数値比較、起動時エラー、TF、閉ループ、launch のテスト）のコード案の作成
+- TF 配信の機能、`wheel_sim` ノード、launch ファイルのコード案の作成
 
-生成AIの出力をそのまま貼り付けた箇所はなく、内容を理解した上で自分の責任で取捨選択・修正を行っています。
+生成AIが出したコードは、内容を読んで理解したうえで、自分の環境で動作とテストを確認してから取り入れました。
+
 
 ## ライセンス
 
-- `docs/demo.gif` と `rviz/sim.rviz` は Kaifuchi Mao が作成したものです。
 - このソフトウェアパッケージは、3条項 BSD ライセンスの下、再頒布および使用が許可されます。
 - `test/test_copyright.py`, `test/test_flake8.py`, `test/test_pep257.py` は `ros2 pkg create` で生成されたファイルで、Open Source Robotics Foundation, Inc. の著作物です（Apache License 2.0）。
 - `docs/diff_drive.svg` は Google Gemini で作成した図を Kaifuchi Mao が修正したものです。
+- `docs/demo.gif` と `rviz/sim.rviz` は Kaifuchi Mao が作成したものです。
 - © 2026 Kaifuchi Mao
+
