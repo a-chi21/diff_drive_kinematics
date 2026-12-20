@@ -77,9 +77,12 @@ Setting parameter failed: wheel_radius must be positive
 ## インストール
 
 ```
+$ source /opt/ros/jazzy/setup.bash
+$ mkdir -p ~/ros2_ws/src
 $ cd ~/ros2_ws/src
 $ git clone https://github.com/a-chi21/diff_drive_kinematics.git
 $ cd ~/ros2_ws
+$ rosdep install -i --from-paths src -y
 $ colcon build --packages-select diff_drive_kinematics
 $ source install/setup.bash
 ```
@@ -138,11 +141,16 @@ $ ros2 topic echo --once /odom nav_msgs/msg/Odometry --field pose.pose.position.
 ## テスト
 
 ```
+$ source /opt/ros/jazzy/setup.bash
 $ cd ~/ros2_ws
+$ colcon build --packages-select diff_drive_kinematics
+$ source install/setup.bash
 $ colcon test --packages-select diff_drive_kinematics
 $ colcon test-result --verbose
 $ bash src/diff_drive_kinematics/test/test.bash
 ```
+
+`colcon test-result` で `0 errors, 0 failures`、`test.bash` で `OK` と表示されれば成功です。
 
 `test/test_kinematics.py` で計算部分を、`test/test_param_check.py` でパラメータの検証を単体テストし、`test/test.bash` でノードを起動してトピック・サービスの動作と実行中のパラメータ変更を確認します。
 
