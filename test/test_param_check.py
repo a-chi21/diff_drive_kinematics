@@ -32,3 +32,9 @@ def test_reject_wrong_value():
 def test_unknown_parameter_passes():
     """Check parameters not handled by this node are accepted."""
     assert check_param('use_sim_time', True) == (True, '')
+
+
+def test_bool_param():
+    """Check publish_tf accepts only bool."""
+    assert check_param('publish_tf', True) == (True, '')
+    assert check_param('publish_tf', 'yes')[1] != ''

@@ -149,6 +149,9 @@ graph LR
 
 車輪の半径 0.1 m, 車輪の間隔 0.4 m のロボットとして起動します。
 
+```
+$ ros2 run diff_drive_kinematics diff_drive_kinematics --ros-args -p wheel_radius:=0.1 -p wheel_separation:=0.4
+```
 
 ### 速度指令を車輪の角速度に変換する
 
@@ -232,8 +235,8 @@ $ bash src/diff_drive_kinematics/test/test.bash
 | ファイル | 種類 | 確認している内容 |
 |---|---|---|
 | `test/test_kinematics.py` | 単体テスト | 直進・その場旋回での車輪の角速度、逆変換で元の速度に戻ること、上限を超えたときに左右の比を保って縮めること、円を 1 周すると原点に戻ること、角度の正規化 |
-| `test/test_param_check.py` | 単体テスト | パラメータの型・正負・NaN・空文字の検証 |
-| `test/test.bash` | ノードを起動した結合テスト | 起動時に不正なパラメータを与えると終了すること、`wheel_cmd` の値、前進・旋回したときの `odom`、0.5 秒後に速度が 0 になること、`reset_odom`、実行中のパラメータ変更と不正な値の拒否、`max_wheel_speed` による制限、不正な入力でノードが止まらないこと |
+| `test/test_param_check.py` | 単体テスト | パラメータの型・正負・NaN・空文字・bool の検証 |
+| `test/test.bash` | ノードを起動した結合テスト | 起動時に不正なパラメータを与えると終了すること、`wheel_cmd` の値、前進・旋回したときの `odom`、0.5 秒後に速度が 0 になること、`reset_odom`、実行中のパラメータ変更と不正な値の拒否、`max_wheel_speed` による制限、不正な入力でノードが止まらないこと、TF の配信、`wheel_sim` と組み合わせた閉ループでの前進と停止、launch ファイルでの起動 |
 | `test/test_copyright.py`, `test/test_flake8.py`, `test/test_pep257.py` | 静的チェック | 著作権表記、コードスタイル（flake8）、docstring の書き方（pep257） |
 
 

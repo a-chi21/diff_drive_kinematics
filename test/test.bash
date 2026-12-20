@@ -110,6 +110,13 @@ timeout 10 ros2 topic pub -t 2 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: .n
 timeout 10 ros2 topic pub -t 2 /joint_states $JS "{name: [other], position: [1.0]}" > /dev/null
 kill -0 $NODE_PID 2> /dev/null || ng "$LINENO" "node died on invalid input"
 
+# 10. publish_tf -> TF from odom to base_link is published
+timeout 10 ros2 param set $NODE publish_tf true | grep -q successful \
+    || ng "$LINENO" "set publish_tf"
+out=$(timeout 10 ros2 topic echo --once /tf tf2_msgs/msg/TFMessage)
+echo "$out" | grep -q 'frame_id: odom' || ng "$LINENO" "tf frame_id"
+echo "$out" | grep -q 'child_frame_id: base_link' || ng "$LINENO" "tf child_frame_id"
+
 kill $NODE_PID 2> /dev/null
 pkill -f "lib/diff_drive_kinematics/diff_drive_kinematics"
 sleep 1
@@ -132,6 +139,23 @@ near "$v" 0.0 || ng "$LINENO" "wheel_sim did not stop: v=$v"
 
 pkill -f "lib/diff_drive_kinematics/diff_drive_kinematics"
 pkill -f "lib/diff_drive_kinematics/wheel_sim"
+
+sleep 1
+
+# 12. launch file starts both nodes with TF (without RViz)
+ros2 launch diff_drive_kinematics sim.launch.py > /dev/null 2>&1 &
+LAUNCH_PID=$!
+sleep 8
+out=$(timeout 10 ros2 topic echo --once /tf tf2_msgs/msg/TFMessage)
+echo "$out" | grep -q 'child_frame_id: base_link' || ng "$LINENO" "tf from launch"
+timeout 3 ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist \
+    "{linear: {x: 0.2}}" > /dev/null
+x=$(odom pose.pose.position.x)
+echo "launch x: $x"
+near "$x" 0.35 0.3 || ng "$LINENO" "x with launch=$x"
+kill -INT $LAUNCH_PID 2> /dev/null
+sleep 2
+pkill -f "lib/diff_drive_kinematics"
 
 [ "$res" = 0 ] && echo "OK"
 exit $res
