@@ -151,8 +151,15 @@ $ bash src/diff_drive_kinematics/test/test.bash
 ```
 
 `colcon test-result` で `0 errors, 0 failures`、`test.bash` で `OK` と表示されれば成功です。
+`test.bash` は、失敗した箇所を `NG at line 行番号: 内容` の形で表示します。
 
-`test/test_kinematics.py` で計算部分を、`test/test_param_check.py` でパラメータの検証を単体テストし、`test/test.bash` でノードを起動してトピック・サービスの動作と実行中のパラメータ変更を確認します。
+| ファイル | 種類 | 確認している内容 |
+|---|---|---|
+| `test/test_kinematics.py` | 単体テスト | 直進・その場旋回での車輪の角速度、逆変換で元の速度に戻ること、上限を超えたときに左右の比を保って縮めること、円を 1 周すると原点に戻ること、角度の正規化 |
+| `test/test_param_check.py` | 単体テスト | パラメータの型・正負・NaN・空文字の検証 |
+| `test/test.bash` | ノードを起動した結合テスト | 起動時に不正なパラメータを与えると終了すること、`wheel_cmd` の値、前進・旋回したときの `odom`、0.5 秒後に速度が 0 になること、`reset_odom`、実行中のパラメータ変更と不正な値の拒否、`max_wheel_speed` による制限、不正な入力でノードが止まらないこと |
+| `test/test_copyright.py`, `test/test_flake8.py`, `test/test_pep257.py` | 静的チェック | 著作権表記、コードスタイル（flake8）、docstring の書き方（pep257） |
+
 
 ## 動作環境
 
