@@ -93,7 +93,7 @@ near "$r" 1.0 || ng "$LINENO" "right=$r"
 timeout 10 ros2 param set $NODE wheel_radius -1.0 2>&1 | grep -q failed \
     || ng "$LINENO" "accepted negative radius"
 timeout 10 ros2 param set $NODE wheel_radius abc 2>&1 | grep -q failed \
-    || ng "$LINENO" "accepted string radius" source /opt/ros/jazzy/setup.bash
+    || ng "$LINENO" "accepted string radius"
 timeout 10 ros2 param get $NODE wheel_radius | grep -q '0.2' \
     || ng "$LINENO" "param not kept after rejection"
 
